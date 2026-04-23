@@ -5,14 +5,26 @@ import Login from './pages/Login';
 import Events from './pages/Events';
 import EventDetails from './pages/EventDetails';
 import Dashboard from './pages/Dashboard';
+import CreateEvent from './pages/CreateEvent';
 
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    if (token) {
+      const userData = localStorage.getItem('user');
+      const parsedUser = userData ? JSON.parse(userData) : null;
+      setUser(parsedUser);
+      console.log('User data from localStorage:', parsedUser); // Debug log
+    }
+  }, [token]);
 
   const handleLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     setToken(null);
+    setUser(null);
   };
 
   return (
@@ -24,6 +36,7 @@ function App() {
           {token ? (
             <>
               <Link to="/dashboard">Dashboard</Link>
+              <Link to="/create-event" style={{ backgroundColor: 'red', color: 'white', padding: '0.5rem 1rem' }}>Create Event</Link>
               <button onClick={handleLogout} className="btn btn-secondary" style={{ padding: '0.5rem 1rem' }}>Logout</button>
             </>
           ) : (
@@ -41,6 +54,7 @@ function App() {
         <Route path="/login" element={<Login setToken={setToken} />} />
         <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard token={token} />} />
+        <Route path="/create-event" element={<CreateEvent />} />
       </Routes>
     </Router>
   );

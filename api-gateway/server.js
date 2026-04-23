@@ -2,12 +2,35 @@ const express = require('express');
 const cors = require('cors');
 const proxy = require('express-http-proxy');
 const dotenv = require('dotenv');
+const jwt = require('jsonwebtoken');
 
 dotenv.config();
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this-in-production';
+
+// JWT Middleware to extract user info and add headers
+const jwtMiddleware = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.substring(7);
+    
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET);
+      req.headers['x-user-id'] = decoded.userId;
+      req.headers['x-user-role'] = decoded.role;
+    } catch (error) {
+      // Invalid token - continue without headers
+    }
+  }
+  
+  next();
+};
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(jwtMiddleware);
 
 const PORT = process.env.PORT || 4000;
 
@@ -42,6 +65,12 @@ app.use('/api/events', proxy(EVENT_SERVICE_URL, {
     if (req.headers.authorization) {
       headers.authorization = req.headers.authorization;
     }
+    if (req.headers['x-user-id']) {
+      headers['x-user-id'] = req.headers['x-user-id'];
+    }
+    if (req.headers['x-user-role']) {
+      headers['x-user-role'] = req.headers['x-user-role'];
+    }
     return headers;
   }
 }));
@@ -55,6 +84,12 @@ app.use('/api/bookings', proxy(BOOKING_SERVICE_URL, {
     const headers = {};
     if (req.headers.authorization) {
       headers.authorization = req.headers.authorization;
+    }
+    if (req.headers['x-user-id']) {
+      headers['x-user-id'] = req.headers['x-user-id'];
+    }
+    if (req.headers['x-user-role']) {
+      headers['x-user-role'] = req.headers['x-user-role'];
     }
     return headers;
   }

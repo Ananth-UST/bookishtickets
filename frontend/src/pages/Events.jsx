@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../api';
+import { eventApi } from '../api';
 
 function Events() {
   const [events, setEvents] = useState([]);
@@ -9,7 +9,7 @@ function Events() {
   useEffect(() => {
     const fetchEvents = async () => {
       try {
-        const res = await api.get('/events');
+        const res = await eventApi.get('');
         setEvents(res.data.events || []);
       } catch (err) {
         console.error('Failed to fetch events', err);

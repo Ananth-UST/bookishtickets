@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import api from '../api';
+import { authApi, bookingApi } from '../api';
 
 function Dashboard({ token }) {
   const [user, setUser] = useState(null);
@@ -16,10 +16,10 @@ function Dashboard({ token }) {
 
     const fetchData = async () => {
       try {
-        const userRes = await api.get('/users/me');
+        const userRes = await authApi.get('/me');
         setUser(userRes.data);
 
-        const bookingsRes = await api.get('/bookings');
+        const bookingsRes = await bookingApi.get('');
         setBookings(bookingsRes.data.bookings || []);
       } catch (err) {
         console.error('Failed to fetch dashboard data', err);

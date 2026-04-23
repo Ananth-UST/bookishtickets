@@ -9,4 +9,4 @@ COPY . .
 
 EXPOSE 4003
 
-CMD ["node", "server.js"]
+CMD ["node", "server-simple.js"]

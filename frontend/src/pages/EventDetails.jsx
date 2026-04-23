@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import api from '../api';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { eventApi, bookingApi } from '../api';
 
 function EventDetails() {
   const { id } = useParams();
@@ -14,7 +14,7 @@ function EventDetails() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await api.get(`/events/${id}`);
+        const res = await eventApi.get(`/${id}`);
         setEvent(res.data.event);
       } catch (err) {
         setError('Failed to fetch event details');
@@ -34,14 +34,11 @@ function EventDetails() {
 
     try {
       // 1. Create Booking
-      const bookingRes = await api.post('/bookings', { event_id: event.id, seats });
-      
-      // 2. Process Payment (simulated)
-      await api.post('/payments/process', { bookingId: bookingRes.data.booking.id, amount: 50 * seats }); // assuming $50 per seat
+      const bookingRes = await bookingApi.post('', { event_id: event.id, seats });
 
       setBookingSuccess(true);
       // Refresh event details
-      const res = await api.get(`/events/${id}`);
+      const res = await eventApi.get(`/${id}`);
       setEvent(res.data.event);
     } catch (err) {
       setError(err.response?.data?.error || 'Booking failed');

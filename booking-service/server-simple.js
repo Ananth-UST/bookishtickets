@@ -57,10 +57,10 @@ app.post('/bookings', verifyToken, async (req, res) => {
       return res.status(400).json({ error: 'Event ID and number of seats are required' });
     }
 
-    // Get event details from event service through API Gateway
+    // Get event details from event service directly
     try {
       const token = req.headers.authorization?.split(' ')[1];
-      const eventResponse = await axios.get(`http://localhost:4000/api/events/${event_id}`, {
+      const eventResponse = await axios.get(`http://event-service:4002/events/${event_id}`, {
         headers: {
           'Authorization': token ? `Bearer ${token}` : undefined
         }
@@ -86,12 +86,11 @@ app.post('/bookings', verifyToken, async (req, res) => {
       // Update event available seats
       try {
         const token = req.headers.authorization?.split(' ')[1];
-        await axios.patch(`http://localhost:4000/api/events/${event_id}`, {
+        await axios.patch(`http://event-service:4002/events/${event_id}`, {
+          available_seats: event.available_seats - parseInt(seats)
+        }, {
           headers: {
             'Authorization': token ? `Bearer ${token}` : undefined
-          },
-          data: {
-            available_seats: event.available_seats - parseInt(seats)
           }
         });
       } catch (updateError) {
