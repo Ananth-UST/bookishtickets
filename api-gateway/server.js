@@ -7,6 +7,7 @@ dotenv.config();
 
 const app = express();
 app.use(cors());
+app.use(express.json());
 
 const PORT = process.env.PORT || 4000;
 
@@ -35,6 +36,13 @@ app.use('/api/users', proxy(AUTH_SERVICE_URL, {
 app.use('/api/events', proxy(EVENT_SERVICE_URL, {
   proxyReqPathResolver: (req) => {
     return '/events' + req.url;
+  },
+  proxyReqHeaders: (req) => {
+    const headers = {};
+    if (req.headers.authorization) {
+      headers.authorization = req.headers.authorization;
+    }
+    return headers;
   }
 }));
 
@@ -42,6 +50,13 @@ app.use('/api/events', proxy(EVENT_SERVICE_URL, {
 app.use('/api/bookings', proxy(BOOKING_SERVICE_URL, {
   proxyReqPathResolver: (req) => {
     return '/bookings' + req.url;
+  },
+  proxyReqHeaders: (req) => {
+    const headers = {};
+    if (req.headers.authorization) {
+      headers.authorization = req.headers.authorization;
+    }
+    return headers;
   }
 }));
 
@@ -49,6 +64,13 @@ app.use('/api/bookings', proxy(BOOKING_SERVICE_URL, {
 app.use('/api/payments', proxy(PAYMENT_SERVICE_URL, {
   proxyReqPathResolver: (req) => {
     return '/payments' + req.url;
+  },
+  proxyReqHeaders: (req) => {
+    const headers = {};
+    if (req.headers.authorization) {
+      headers.authorization = req.headers.authorization;
+    }
+    return headers;
   }
 }));
 

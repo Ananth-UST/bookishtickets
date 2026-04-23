@@ -1,0 +1,75 @@
+version: '3.8'
+
+services:
+  # API Gateway
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "4000:4000"
+    environment:
+      - NODE_ENV=development
+      - PORT=4000
+      - AUTH_SERVICE_URL=http://auth-service:4001
+      - EVENT_SERVICE_URL=http://event-service:4002
+      - BOOKING_SERVICE_URL=http://booking-service:4003
+    depends_on:
+      - auth-service
+      - event-service
+      - booking-service
+    networks:
+      - app-network
+
+  # Auth Service
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "4001:4001"
+    environment:
+      - NODE_ENV=development
+      - PORT=4001
+      - JWT_SECRET=your-secret-key-change-this-in-production
+    networks:
+      - app-network
+
+  # Event Service
+  event-service:
+    build: ./event-service
+    ports:
+      - "4002:4002"
+    environment:
+      - NODE_ENV=development
+      - PORT=4002
+      - JWT_SECRET=your-secret-key-change-this-in-production
+    networks:
+      - app-network
+
+  # Booking Service
+  booking-service:
+    build: ./booking-service
+    ports:
+      - "4003:4003"
+    environment:
+      - NODE_ENV=development
+      - PORT=4003
+      - JWT_SECRET=your-secret-key-change-this-in-production
+      - API_GATEWAY_URL=http://api-gateway:4000
+      - EVENT_SERVICE_URL=http://event-service:4002
+    networks:
+      - app-network
+
+  # Frontend
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://localhost:4000/api
+    depends_on:
+      - api-gateway
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

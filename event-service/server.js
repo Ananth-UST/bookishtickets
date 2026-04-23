@@ -1,12 +1,32 @@
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
+const jwt = require('jsonwebtoken');
 
 dotenv.config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this-in-production';
+
+// Middleware to verify JWT
+const verifyToken = (req, res, next) => {
+  const token = req.headers.authorization?.split(' ')[1];
+
+  if (!token) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: 'Invalid token' });
+  }
+};
 
 const PORT = process.env.PORT || 4002;
 
@@ -38,15 +58,42 @@ let events = [
     date: '2026-08-10T08:30:00Z',
     total_seats: 200,
     available_seats: 150
+  },
+  {
+    id: 4,
+    name: 'Sports Championship',
+    description: 'National sports championship finals',
+    venue: 'Sports Arena',
+    date: '2026-08-10T08:30:00Z',
+    total_seats: 200,
+    available_seats: 150
+  },
+  {
+    id: 5,
+    name: 'Comedy Night',
+    description: 'Stand-up comedy show with top comedians',
+    venue: 'Comedy Club',
+    date: '2026-09-05T20:00:00Z',
+    total_seats: 300,
+    available_seats: 280
+  },
+  {
+    id: 6,
+    name: 'Food Festival',
+    description: 'International food and wine tasting festival',
+    venue: 'City Park',
+    date: '2026-10-15T12:00:00Z',
+    total_seats: 1500,
+    available_seats: 1200
   }
 ];
-let eventIdCounter = 4;
+let eventIdCounter = 7;
 
 // Health check
 app.use('/health', (req, res) => res.status(200).json({ status: 'Event Service is running' }));
 
-// Get all events
-app.get('/events', (req, res) => {
+// Get all events (protected)
+app.get('/events', verifyToken, (req, res) => {
   try {
     res.json({ events });
   } catch (error) {
@@ -55,8 +102,8 @@ app.get('/events', (req, res) => {
   }
 });
 
-// Get event by ID
-app.get('/events/:id', (req, res) => {
+// Get event by ID (protected)
+app.get('/events/:id', verifyToken, (req, res) => {
   try {
     const { id } = req.params;
     const event = events.find(e => e.id === parseInt(id));
@@ -72,8 +119,8 @@ app.get('/events/:id', (req, res) => {
   }
 });
 
-// Create new event
-app.post('/events', (req, res) => {
+// Create new event (protected)
+app.post('/events', verifyToken, (req, res) => {
   try {
     const { name, description, venue, date, total_seats } = req.body;
 
