@@ -33,5 +33,6 @@ router.get('/verify', verifyToken);
 
 // Protected routes
 router.get('/profile', verifyTokenMiddleware, getProfile);
+router.get('/me', verifyTokenMiddleware, getCurrentUser);
 
 module.exports = router;

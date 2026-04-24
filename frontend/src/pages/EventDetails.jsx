@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import api from '../api';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import { eventApi, bookingApi } from '../api';
 
 function EventDetails() {
   const { id } = useParams();
@@ -14,7 +14,8 @@ function EventDetails() {
   useEffect(() => {
     const fetchEvent = async () => {
       try {
-        const res = await api.get(`/events/${id}`);
+        const res = await eventApi.get(`/${id}`);
+        console.log('Event details fetched:', res.data.event);
         setEvent(res.data.event);
       } catch (err) {
         setError('Failed to fetch event details');
@@ -23,6 +24,11 @@ function EventDetails() {
       }
     };
     fetchEvent();
+
+    // Set up polling for real-time seat updates
+    const interval = setInterval(fetchEvent, 3000); // Refresh every 3 seconds
+
+    return () => clearInterval(interval);
   }, [id]);
 
   const handleBook = async (e) => {
@@ -34,14 +40,11 @@ function EventDetails() {
 
     try {
       // 1. Create Booking
-      const bookingRes = await api.post('/bookings', { event_id: event.id, seats });
-      
-      // 2. Process Payment (simulated)
-      await api.post('/payments/process', { bookingId: bookingRes.data.booking.id, amount: 50 * seats }); // assuming $50 per seat
+      const bookingRes = await bookingApi.post('', { event_id: event.id, seats });
 
       setBookingSuccess(true);
       // Refresh event details
-      const res = await api.get(`/events/${id}`);
+      const res = await eventApi.get(`/${id}`);
       setEvent(res.data.event);
     } catch (err) {
       setError(err.response?.data?.error || 'Booking failed');
@@ -59,7 +62,21 @@ function EventDetails() {
         <div className="mt-2 mb-1">
           <p>{event.description || 'No description provided.'}</p>
         </div>
-        <p className="mb-1"><strong>Available Seats:</strong> {event.available_seats} / {event.total_seats}</p>
+        <p className="mb-1">
+          <strong>Available Seats:</strong> 
+          <span style={{ 
+            color: event.available_seats === 0 ? 'var(--danger)' : 
+                   event.available_seats < event.total_seats * 0.2 ? 'var(--warning)' : 'var(--text)',
+            fontWeight: 'bold'
+          }}>
+            {event.available_seats} / {event.total_seats}
+          </span>
+          {event.available_seats === 0 && (
+            <span style={{ color: 'var(--danger)', marginLeft: '0.5rem' }}>
+              (SOLD OUT)
+            </span>
+          )}
+        </p>
         
         {bookingSuccess ? (
           <div style={{ backgroundColor: 'rgba(16, 185, 129, 0.2)', padding: '1rem', borderRadius: '8px', color: 'var(--secondary)' }}>

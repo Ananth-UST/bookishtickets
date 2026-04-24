@@ -1,9 +1,6 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-
-// In-memory user storage (in a real app, this would be a database)
-let users = [];
-let userIdCounter = 1;
+const db = require('../db');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this-in-production';
 
@@ -17,8 +14,8 @@ const register = async (req, res) => {
     }
 
     // Check if user already exists
-    const existingUser = users.find(user => user.email === email);
-    if (existingUser) {
+    const existingUserResult = await db.query('SELECT id FROM users WHERE email = $1', [email]);
+    if (existingUserResult.rows.length > 0) {
       return res.status(400).json({ error: 'User already exists' });
     }
 
@@ -27,19 +24,15 @@ const register = async (req, res) => {
     const hashedPassword = await bcrypt.hash(password, saltRounds);
 
     // Create user
-    const newUser = {
-      id: userIdCounter++,
-      name,
-      email,
-      password_hash: hashedPassword,
-      created_at: new Date().toISOString()
-    };
-
-    users.push(newUser);
+    const newUserResult = await db.query(
+      'INSERT INTO users (name, email, password_hash, role, created_at) VALUES ($1, $2, $3, $4, $5) RETURNING id, name, email, role, created_at',
+      [name, email, hashedPassword, 'USER', new Date().toISOString()]
+    );
+    const newUser = newUserResult.rows[0];
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId: newUser.id, email: newUser.email },
+      { userId: newUser.id, role: newUser.role },
       JWT_SECRET,
       { expiresIn: '24h' }
     );
@@ -70,10 +63,11 @@ const login = async (req, res) => {
     }
 
     // Find user
-    const user = users.find(u => u.email === email);
-    if (!user) {
+    const userResult = await db.query('SELECT id, name, email, password_hash, role, created_at FROM users WHERE email = $1', [email]);
+    if (userResult.rows.length === 0) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
+    const user = userResult.rows[0];
 
     // Check password
     const isValidPassword = await bcrypt.compare(password, user.password_hash);
@@ -83,7 +77,7 @@ const login = async (req, res) => {
 
     // Generate JWT token
     const token = jwt.sign(
-      { userId: user.id, email: user.email },
+      { userId: user.id, role: user.role },
       JWT_SECRET,
       { expiresIn: '24h' }
     );
@@ -94,6 +88,7 @@ const login = async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
+        role: user.role,
         createdAt: user.created_at
       },
       token
@@ -116,10 +111,11 @@ const verifyToken = async (req, res) => {
     const decoded = jwt.verify(token, JWT_SECRET);
     
     // Get user details
-    const user = users.find(u => u.id === decoded.userId);
-    if (!user) {
+    const userResult = await db.query('SELECT id, name, email, role, created_at FROM users WHERE id = $1', [decoded.userId]);
+    if (userResult.rows.length === 0) {
       return res.status(401).json({ error: 'User not found' });
     }
+    const user = userResult.rows[0];
 
     res.json({
       valid: true,
@@ -139,10 +135,11 @@ const verifyToken = async (req, res) => {
 // Get user profile
 const getProfile = async (req, res) => {
   try {
-    const user = users.find(u => u.id === req.user.userId);
-    if (!user) {
+    const userResult = await db.query('SELECT id, name, email, role, created_at FROM users WHERE id = $1', [req.user.userId]);
+    if (userResult.rows.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
+    const user = userResult.rows[0];
 
     res.json({ 
       user: {
@@ -161,15 +158,17 @@ const getProfile = async (req, res) => {
 // Get current user info (for frontend dashboard)
 const getCurrentUser = async (req, res) => {
   try {
-    const user = users.find(u => u.id === req.user.userId);
-    if (!user) {
+    const userResult = await db.query('SELECT id, name, email, role, created_at FROM users WHERE id = $1', [req.user.userId]);
+    if (userResult.rows.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
+    const user = userResult.rows[0];
 
     res.json({
       id: user.id,
       name: user.name,
       email: user.email,
+      role: user.role,
       created_at: user.created_at
     });
   } catch (error) {

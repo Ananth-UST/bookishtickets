@@ -1,5 +1,5 @@
 Write-Host "Setting up .env files..."
-$services = @("api-gateway", "identity-service", "event-service", "booking-service", "payment-service", "notification-service")
+$services = @("api-gateway", "auth-service", "event-service", "booking-service")
 
 foreach ($service in $services) {
     if (Test-Path "$PWD\$service\.env.example") {
