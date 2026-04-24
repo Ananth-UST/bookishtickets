@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const { getCurrentUser } = require('../controllers/authController');
 
 const router = express.Router();
-const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-this-in-production';
+const JWT_SECRET = process.env.JWT_SECRET;
 
 // Middleware to verify JWT
 const verifyToken = (req, res, next) => {

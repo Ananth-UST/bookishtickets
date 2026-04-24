@@ -6,10 +6,6 @@ echo Starting Auth Service...
 cd auth-service
 start "Auth Service" cmd /k "node server.js"
 
-echo Starting API Gateway...
-cd ..\api-gateway
-start "API Gateway" cmd /k "node server.js"
-
 echo Starting Event Service...
 cd ..\event-service
 start "Event Service" cmd /k "node server.js"
@@ -27,7 +23,6 @@ echo All services started!
 echo.
 echo Access URLs:
 echo Frontend: http://localhost:3000
-echo API Gateway: http://localhost:4000
 echo Auth Service: http://localhost:4001
 echo Event Service: http://localhost:4002
 echo Booking Service: http://localhost:4003

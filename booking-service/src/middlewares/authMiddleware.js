@@ -7,7 +7,7 @@ const authMiddleware = async (req, res, next) => {
   }
 
   try {
-    const identityUrl = process.env.IDENTITY_SERVICE_URL || 'http://localhost:4001';
+    const identityUrl = process.env.IDENTITY_SERVICE_URL;
     const response = await axios.get(`${identityUrl}/auth/validate`, {
       headers: { Authorization: authHeader }
     });

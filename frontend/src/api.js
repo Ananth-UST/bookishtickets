@@ -2,15 +2,15 @@ import axios from 'axios';
 
 // Create separate instances for each service
 const authApi = axios.create({
-  baseURL: 'http://localhost:4001/auth', // Auth Service URL
+  baseURL: import.meta.env.VITE_AUTH_API || 'http://localhost:4001/auth',
 });
 
 const eventApi = axios.create({
-  baseURL: 'http://localhost:4002/events', // Event Service URL
+  baseURL: import.meta.env.VITE_EVENT_API || 'http://localhost:4002/events',
 });
 
 const bookingApi = axios.create({
-  baseURL: 'http://localhost:4003/bookings', // Booking Service URL
+  baseURL: import.meta.env.VITE_BOOKING_API || 'http://localhost:4003/bookings',
 });
 
 // Add token interceptor to all APIs

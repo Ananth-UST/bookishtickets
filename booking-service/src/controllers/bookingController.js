@@ -32,7 +32,7 @@ const createBooking = async (req, res, next) => {
     }
 
     // Call Event Service to reserve seats
-    const eventUrl = process.env.EVENT_SERVICE_URL || 'http://localhost:4002';
+    const eventUrl = process.env.EVENT_SERVICE_URL;
     try {
       await axios.post(`${eventUrl}/events/${event_id}/reserve`, { seats });
     } catch (err) {
@@ -48,7 +48,7 @@ const createBooking = async (req, res, next) => {
     const booking = result.rows[0];
 
     // Notify using Notification Service via HTTP
-    const notificationUrl = process.env.NOTIFICATION_SERVICE_URL || 'http://localhost:4005';
+    const notificationUrl = process.env.NOTIFICATION_SERVICE_URL;
     try {
       axios.post(`${notificationUrl}/notify`, {
         event: 'booking_confirmed',
